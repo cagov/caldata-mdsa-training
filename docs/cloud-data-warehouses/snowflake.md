@@ -2,68 +2,71 @@
 
 ## Training overview
 
-This training is intended to give a very high overview of how to interact with key functionality in Snowflake. The training is split into two days, each day has approx. 90 minutes of content (a mix of lecture, live demonstration, and interactive exercises)
+This training is intended to give a high-level overview of how to interact with key functionality in Snowflake. Anyone who is interested in learning more about the tool and how to use it can take this training. This is also part of CalData's [Modern Data Stack (MDSA) training](docs/index.md), so you may see references to the modern data stack, dbt, and other tools and concepts from that training throughout.
 
-- Day 1 covers an intro to Snowflake, how your team will be using it, some of the underlying architecture of Snowflake in general and specific to how ODI usually sets up data projects, and a tour of the Snowflake user interface
+The training is split into two sessions, with each session estimated to take approximately 90 minutes to complete.
 
-- Day 2 covers the basics of data loading, storage, and querying in Snowflake
+- Session 1 covers an intro to Snowflake, some of Snowflake's underlying architecture and our recommended project set up
 
-## **Day 1**
+- Session 2 covers the basics of data loading, storage, and querying in Snowflake
+
+## **Session 1**
 
 ### What is Snowflake?
 
-Snowflake is a cloud-based data platform that allows organizations to store and analyze large volumes of data. It provides a scalable and flexible solution for data warehousing, enabling users to efficiently manage, share, and query their data using a unique multi-cluster, shared architecture. Snowflake is designed to simplify data management, provide collaboration, and support advanced analytics in a secure and cost-effective manner.
+Snowflake is a cloud-based data platform that allows organizations to store and analyze large volumes of data. It provides a scalable and flexible solution for data warehousing. Snowflake enables users to efficiently manage, share, and query their data using a unique multi-cluster, shared architecture. It is designed to simplify data management, provide easy collaboration, and support advanced analytics in a secure and cost-effective manner.
 
-### How Snowflake fits into our project
+### How Snowflake fits into a modern data stack
 
-This is how Snowflake fits into the modern data stack we will be building together:
+Snowflake can fill several important roles in a modern data stack:
 
-- Snowflake is where your data will be stored. We will be gathering all the data for your project and storing it in the RAW tables in your Snowflake account
-- When we get into dbt later on, you’ll see how we use dbt to modify the raw data that is in Snowflake to transform and join data together, to build analyses / dashboards off of
-- Both the raw data and the transformed data (from dbt) will be stored here in Snowflake.
+- **Storage**: You can store all the data for your project in your Snowflake account
+- **Analysis**: Whether you run and build queries or dashboards directly in Snowflake, or use a data transformation tool like [dbt](docs/data-transformation/dbt.md) to process your data, the SQL syntax and computational resources used to run queries are both unique to and managed by Snowflake.
+- **Governance**: You can set rules on your data, including setting user permissions for who can view or query which data, masking certain columns if they contain sensitive data, monitor which users have accessed which datasets, and more.
 
-Some examples of how you might be using Snowflake:
+Some examples of how you might use Snowflake:
 
-- If you are an owner of one of the data sources, you’ll need to know what the raw data coming into Snowflake should look like, and whether it has landed here correctly. You might set up the data connectors that move data into Snowflake, and you might log into Snowflake to examine and explore the data to ensure the data looks accurate and complete.
-- If you are a project owner or a systems administrator, you might log into Snowflake to understand storage and query costs, give or revoke access to users, or answer any data security questions about the project.
-- If you are an analytics engineer, you will be doing most of your work to transform the data in dbt, but you should understand that whatever data you query and all the queries you build will actually be running in Snowflake.
-    - You’ll also want to come into Snowflake to look at query history for query optimization.
-    - You can explore and take a look at data, column names and types, etc. to better understand how to build the final datasets.
-- If you are a data engineer, you might use Snowflake's query history to investigate errors in the data pipeline that dbt can not explain.
-- If you are an analyst, you can use Snowflake to run adhoc queries of the data and get instant results. You can use SQL and/or Python to examine the data and look for patterns.
-- If you are building reports or dashboards, you will be pulling the data for those directly from Snowflake.
+- If you are an **owner or subject matter expert** of a data source, you’ll need to know what the raw data should look like, and whether it has landed in Snowflake correctly. So, you might set up the data connectors that move data into Snowflake, advise on data tests that should be set up to alert users when data is incorrect, and you might log into Snowflake to examine and explore the raw data to ensure the data look accurate and complete.
+- If you are a data **project owner or a systems administrator**, you might log into Snowflake to understand storage and query costs, give or revoke access to users, or answer any data security questions about the project.
+- If you are an **analytics engineer**, you will build the queries and documentation to transform the data. This work might happen inside of Snowflake, or it might happen in dbt or another tool, but the underlying queries should be built with Snowflake-specific SQL syntax, as the queries themselves will likely run in Snowflake. You might also want to log in to look at query history for query optimization.
+- If you are a **data engineer**, you might use Snowflake's query history to investigate errors in the data pipeline, you might investigate the data to ensure the pipelines are working correctly, and if your project involves moving data out of Snowflake, you might investigate the final data marts built by the analytics engineers to ensure they are at parity with the data in your external tools.
+- If you are an **analyst**, you can use Snowflake to run adhoc queries of the data and get instant results. You can use SQL and/or Python to examine the data and look for patterns. If you are building reports or dashboards, you will be pulling the data for those directly from Snowflake.
 
 ### Snowflake architecture
 
-Snowflake's architecture differs from a traditional transactional database in that it separates storage and compute resources. It consists of three layers:
+Snowflake's architecture differs from a traditional transactional database because it separates storage and compute resources.
+Snowflake's architecture is a hybrid of shared-disk and shared-nothing database architectures. Like a shared-disk architecture, it uses a central data repository for persisted data that is accessible from all compute nodes. Like a shared-nothing architecture, it processes queries using MPP (massively parallel processing) compute clusters, where each node stores a portion of the data set locally. This gives the data-management simplicity of shared-disk with the performance and scale-out of shared-nothing.
 
-![Snowflake architecture diagram](../images/snowflake_architecture_overview.png) [Image source](https://docs.snowflake.com/en/user-guide/intro-key-concepts)
+The architecture has three key layers: cloud services, compute, and storage.
 
-1. **Cloud services**
-    - Infrastructure manager: manages the set up, monitoring, and maintenance of the Snowflake environment
-    - Optimizer: an intelligent query optimizer that decides the most efficient way to execute queries
-    - Transaction Manager: maintains metadata, schema, and query execution plans
-    - Security: robust security features including role-based access control, user authentication, and encryption
 
-2. **Compute resources (for query processing)**
-    - Executes queries using Massive Parallel Processing, a method that allows big jobs to be split up into smaller ones and processed at the same time, bringing down overall runtime
-    - Each query runs in independent virtual warehouses, ensuring high performance and isolation of workloads. Note: Snowflake uses the term *virtual warehouse* to refer to a cluster of compute resources, even though in many other contexts, virtual warehouse refers to the entire database!
-    - Virtual warehouses can expand or contract based on the complexity and size of queries
+ It consists of three layers:
 
+![Snowflake architecture diagram](../images/snowflake_architecture_overview.png)
+
+[For more information about each of these concepts, check out Snowflake's documentation](https://docs.snowflake.com/en/user-guide/intro-key-concepts).
+
+1. **Cloud services** The layer that coordinates activities across Snowflake, to process requests that range from from sign-in to query dispatch. It runs on compute instances provisioned by Snowflake from the cloud provider. Services include:
+    - **Infrastructure management** - manages the setup, monitoring, and maintenance of the Snowflake environment.
+    - **Query parsing and optimization** - an intelligent optimizer that decides the most efficient way to execute queries.
+    - **Metadata management** - maintains metadata, the schema/catalog, statistics, and query execution plans.
+    - **Security, authentication, and access control** - role-based access control (RBAC), user authentication, and encryption.
+    - **Snowflake Horizon Catalog** - governance, discovery, and compliance capabilities across data and other objects.
+    - **Regulatory compliance** - compliance controls and certifications managed by the platform.
+
+2. **Compute resources (query processing)**
+    - **Executes queries** - splits large jobs into smaller units processed in parallel to reduce overall runtime.
+    - Compute runs in virtual warehouses - each virtual warehouse is an independent compute cluster that doesn't share resources with other warehouses — so workloads are isolated and one warehouse has no effect on another's performance. Note: Snowflake uses "virtual warehouse" to mean a cluster of compute resources, even though in many other contexts the term refers to an entire database.
+    - Virtual warehouses aren't limited to SQL — they can also run code in Snowpark (Java, Python, Scala) and Apache Spark workloads.
+    - Warehouses can be resized (scaled up/down) manually, and multi-cluster warehouses can automatically scale out/in to handle concurrency and load. (Scaling responds to load/concurrency and configuration, not automatically to the complexity of an individual query.)
 3. **Storage resources**
-    - Data is stored in a columnar format
-    - Data is saved in blobs (binary large objects) on cloud storage
-    - Automatic compression
+   - When data is loaded, Snowflake reorganizes it into an internally optimized, compressed, columnar format and stores it in cloud storage.
+   - All data is automatically divided into micro-partitions — contiguous units of storage that improve query efficiency and pruning.
+   - Snowflake manages every aspect of storage: organization, file size, structure, compression, metadata, and statistics.
+   - Supports structured, semi-structured, and unstructured data, across several table types including standard Snowflake tables, Apache Iceberg™ tables (data/metadata in external cloud storage you manage), and Hybrid tables (low-latency reads/writes for transactional/Unistore workloads).
 
-This architecture is what makes Snowflake more flexible (and arguably more user-friendly) than other solutions, because it separates resources needed for data storage from resources needed for accessing and processing data. This means that scaling your data storage needs up or down can be done independently of scaling the compute power needed for your queries.
+This architecture is what makes Snowflake more flexible (and arguably more user-friendly) than more traditional solutions, because it separates resources needed for data storage from resources needed for accessing and processing data. It means that scaling your data storage needs up or down can be done independently of scaling the compute power needed for your queries.
 
-Summary of Advantages:
-
-1. Separation of Compute and Storage: Ensures scalability and cost efficiency.
-2. Ease of Use: Minimal infrastructure management with fully automated features.
-3. High Performance: Thanks to MPP and the ability to spin up multiple warehouses for concurrent workloads.
-4. Cloud Agnostic: Works seamlessly across multiple cloud providers.
-5. Secure and Reliable: Strong security protocols, encryption, and metadata management.
 
 ### Usage-based pricing
 
@@ -73,7 +76,9 @@ Cloud data warehouses typically have a different pricing model: they decouple st
 
 ### Note on Snowflake SQL
 
-The [SQL Command Reference](https://docs.snowflake.com/en/sql-reference-commands). From here, you can view all the SQL commands supported by Snowflake. The “All Commands” entry provides an alphabetical list where you can find specific commands and click on them to be taken to the documentation page for that command.
+Snowflake is built on its own version of SQL called Snowflake SQL. It should look and feel very familiar to anyone who already knows SQL, but it does come with its own functions and quirks. 
+
+As you learn how to use it, we recommend referencing the [SQL Command Reference](https://docs.snowflake.com/en/sql-reference-commands). From here, you can view all the SQL commands supported by Snowflake. The “All Commands” entry provides an alphabetical list where you can find specific commands and click on them to be taken to the documentation page for each one.
 
 ### Tour of Snowflake user interface
 
@@ -193,36 +198,34 @@ Your default WAREHOUSE should be:
 
 ### ODI Snowflake Architecture
 
-We’ve talked about Snowflake architecture generally. Now we’re going to start talking about ODI-specific architecture. The setup of our account is adapted from the approach described in this dbt blog post, which we summarize [here](https://www.getdbt.com/blog/how-we-configure-snowflake/).
+We’ve talked about Snowflake architecture generally. Now we’re going to start talking about ODI-recommended architecture. The account setup we use is adapted from the approach described in this [dbt blog post](https://www.getdbt.com/blog/how-we-configure-snowflake/), which we summarize here.
 
-There are two environments set up for this project, **development** and **production**. Resources in the development environment are suffixed with DEV, and resources in the production environment are suffixed with PRD.
+There are two environments set up per project, **development** and **production**. Resources in the development environment are suffixed with _DEV, and resources in the production environment are suffixed with _PRD.
 
 Most of the time, developers will be working in the **development** environment. Once your branches are merged to `main`, they will be used in the production environment.
 
 What follows is a brief description of the most important Snowflake resources in the dev and production environments and how developers are likely to interact with them.
 
-We'll get into all of this throughout the training (and throughout our engagement with you!) -- so don't feel you need to memorize this just yet.
-
 #### **Six databases**
 
-We have six primary databases in our project.
+We recommend building six primary databases in your account, per project.
 
-Where our Source data lives
+Where your Source data lives
 
     RAW_DEV: Development space for loading new source data.
     RAW_PRD: Landing database for production source data.
 
-Where data from our Staging and Intermediate models lives
+Where data from your Staging and Intermediate models lives
 
-    TRANSFORM_DEV: Dev space for staging/intermediate models. This is where most of your dbt work is!
-    TRANSFORM_PRD: Prod space for models. This is what builds in the nightly job.
+    TRANSFORM_DEV: Dev space for staging/intermediate models. This is where most of your dbt work would be built!
+    TRANSFORM_PRD: Prod space for models. This is what builds every time your production pipeline builds (e.g. during a nightly-run job)
 
-Where data from our Marts models lives
+Where data from your Mart models lives
 
     ANALYTICS_DEV: Dev space for mart models. Use this when developing a model for a new dashboard or report!
     ANALYTICS_PRD: Prod space for mart models. Point production dashboards and reports to this database.
 
-We will review the difference between Source, Staging/Intermediate, and Marts models in more depth during the dbt training!
+We review the difference between Source, Staging/Intermediate, and Marts models in more depth in the [dbt training](docs/data-transformation/dbt.md).
 
 #### **Six warehouse groups**
 
@@ -296,21 +299,21 @@ Using the TRANSFORMER_DEV role, we should have READ access to the TRANSFORM, ANA
     LIMIT(20)
     ```
 
-## **Day 2**
+## **Session 2**
 
 ### Loading and querying data in Snowflake
 
-On Day 1, we learned about cloud data warehouses, how Snowflake is structured, how to navigate the user interface, and ODI's recommended structure for warehouses, databases, and roles in Snowflake.
+In Session 1, we learned about cloud data warehouses, how Snowflake is structured, how to navigate the user interface, and ODI's recommended structure for warehouses, databases, and roles in Snowflake.
 
-Today we will work directly with data and learn about how to load data into Snowflake and how to query it.
+In this session, we will work directly with data and learn about how to load data into Snowflake and how to query it.
 
 ### When will I need to load data into Snowflake?
 
-During the set up phase of the MDSA project, ODI will be helping your team build data pipelines that load all your data from their source (whether that be on-prem SQL servers, online tools such as Google Analytics or Esri, cloud storage providers such as AWS S3 buckets, or even spreadsheets) into the RAW_PRD database in Snowflake on an automated schedule.
+In the following exercise, we will show you how to manually upload a CSV into your Snowflake database, so that you can use it to complete the rest of the exercises in this training module.
 
-This means that most of the data loading for this project will happen during the initial set up phase and this will not be something you need to do on a regular basis. However, it is helpful to understand how data is loaded into Snowflake.
+However, in a truly modern data stack, data is almost never loaded into your database manually. Instead, we recommend your team builds data pipelines that load all your data from their source (whether that be on-prem SQL servers, online tools such as Google Analytics or Esri, cloud storage providers such as AWS S3 buckets, or even spreadsheets) into the RAW_PRD database in Snowflake on an automated schedule. 
 
-If you are a part of this initial set up phase, or need to load data in after the set up period (because you have a new datasource, or an old datasource needs to be connected in a new way), then you can find information about how to load data into Snowflake in the [Snowflake documentation](https://docs.snowflake.com/en/guides-overview-loading-data) on this topic.
+This training does not cover how to build those automated pipelines, but you can find information about options and best practices for data loading in the [Snowflake documentation](https://docs.snowflake.com/en/guides-overview-loading-data) on this topic.
 
 ### **Exercise: 1**
 
@@ -385,7 +388,7 @@ In addition to columnar storage, cloud data warehouses also usually divide table
 
 Having separate logical partitions in a table allows the compute resources to process the partitions independently of each other in parallel. This massively parallel processing capability is a large part of what makes cloud data warehouses like Snowflake scalable.
 
-### Review tables and roles from Day 1
+### Review tables and roles from Session 1
 
 - Explore the user interface again, focusing on Data, Roles, and Warehouses
 
